@@ -4,6 +4,7 @@ from src.data import load_data, split_data
 from src.features import add_time_features
 from src.model import TaxiFareModel
 
+
 # Глобальная переменная
 DATA_PATH = "data/main.csv"
 
