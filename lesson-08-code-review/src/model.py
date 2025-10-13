@@ -1,6 +1,7 @@
 from sklearn.ensemble import GradientBoostingRegressor
 
 
+
 class TaxiFareModel:
     def __init__(self):
         self.model = GradientBoostingRegressor()
