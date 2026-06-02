@@ -1,0 +1,53 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pytorch-ddp-multi-gpu
+  labels:
+    app: pytorch-ddp
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        accelerator: nvidia-gpu
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: ddp-trainer
+          image: your-registry/pytorch-ddp:latest    # replace with your image
+          env:
+            - name: EPOCHS
+              value: "10"
+            - name: BATCH_SIZE
+              value: "256"
+            - name: MODEL_DIR
+              value: /model
+            # torchrun picks these up automatically when set
+            - name: MASTER_ADDR
+              value: "localhost"
+            - name: MASTER_PORT
+              value: "29500"
+          volumeMounts:
+            - name: model-storage
+              mountPath: /model
+            - name: data-storage
+              mountPath: /data
+          resources:
+            requests:
+              nvidia.com/gpu: "4"       # 4 GPUs on a single node
+              memory: "32Gi"
+              cpu: "16"
+            limits:
+              nvidia.com/gpu: "4"
+              memory: "64Gi"
+              cpu: "32"
+      volumes:
+        - name: model-storage
+          persistentVolumeClaim:
+            claimName: model-pvc
+        - name: data-storage
+          persistentVolumeClaim:
+            claimName: dataset-pvc

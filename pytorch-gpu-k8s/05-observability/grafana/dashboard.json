@@ -1,0 +1,105 @@
+{
+  "title": "PyTorch GPU Training Dashboard",
+  "uid": "pytorch-gpu-training",
+  "schemaVersion": 38,
+  "time": { "from": "now-1h", "to": "now" },
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Training Loss",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "pytorch_train_loss",
+          "legendFormat": "Train Loss (epoch {{epoch}})"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Validation Accuracy",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "pytorch_val_accuracy",
+          "legendFormat": "Val Accuracy (epoch {{epoch}})"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Training Throughput (samples/sec)",
+      "type": "stat",
+      "gridPos": { "x": 0, "y": 8, "w": 6, "h": 4 },
+      "targets": [
+        { "expr": "pytorch_throughput_samples_per_sec", "legendFormat": "samples/sec" }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "GPU Utilisation %",
+      "type": "timeseries",
+      "gridPos": { "x": 6, "y": 8, "w": 18, "h": 8 },
+      "targets": [
+        {
+          "expr": "nvidia_gpu_utilization_percent",
+          "legendFormat": "GPU {{gpu_index}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "GPU Memory Used (MiB)",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 16, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "nvidia_gpu_memory_used_mb",
+          "legendFormat": "GPU {{gpu_index}} used"
+        },
+        {
+          "expr": "nvidia_gpu_memory_total_mb",
+          "legendFormat": "GPU {{gpu_index}} total"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "GPU Temperature (°C)",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 16, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "nvidia_gpu_temperature_celsius",
+          "legendFormat": "GPU {{gpu_index}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "steps": [
+              { "color": "green", "value": 0 },
+              { "color": "yellow", "value": 75 },
+              { "color": "red", "value": 85 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "GPU Power Draw (W)",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 24, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "nvidia_gpu_power_draw_watts",
+          "legendFormat": "GPU {{gpu_index}}"
+        }
+      ]
+    }
+  ]
+}

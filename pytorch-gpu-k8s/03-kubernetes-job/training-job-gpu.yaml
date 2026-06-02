@@ -1,0 +1,51 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pytorch-mnist-gpu
+  labels:
+    app: pytorch-training
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      # Schedule only on nodes with NVIDIA GPUs
+      nodeSelector:
+        accelerator: nvidia-gpu
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: trainer
+          image: your-registry/pytorch-mnist:latest   # replace with your image
+          env:
+            - name: EPOCHS
+              value: "10"
+            - name: BATCH_SIZE
+              value: "256"
+            - name: LR
+              value: "0.001"
+            - name: MODEL_DIR
+              value: /model
+          volumeMounts:
+            - name: model-storage
+              mountPath: /model
+            - name: data-storage
+              mountPath: /data
+          resources:
+            requests:
+              memory: "8Gi"
+              cpu: "4"
+              nvidia.com/gpu: "1"       # request 1 GPU
+            limits:
+              memory: "16Gi"
+              cpu: "8"
+              nvidia.com/gpu: "1"       # must equal requests for GPU
+      volumes:
+        - name: model-storage
+          persistentVolumeClaim:
+            claimName: model-pvc       # use a real PVC to persist the model
+        - name: data-storage
+          persistentVolumeClaim:
+            claimName: dataset-pvc

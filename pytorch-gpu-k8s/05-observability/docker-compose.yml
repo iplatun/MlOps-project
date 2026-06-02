@@ -1,0 +1,52 @@
+version: "3.9"
+
+# Local dev stack: trainer + Prometheus + Grafana
+# Run: docker compose up
+# Then open http://localhost:3000 (admin/admin)
+
+services:
+  trainer:
+    build:
+      context: ../02-docker-training
+    environment:
+      EPOCHS: "5"
+      BATCH_SIZE: "128"
+    volumes:
+      - model_data:/model
+      - mnist_data:/data
+    ports:
+      - "8000:8000"       # Prometheus metrics endpoint
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - trainer
+
+  grafana:
+    image: grafana/grafana:10.4.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/dashboard.json:/var/lib/grafana/dashboards/pytorch-gpu.json:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+volumes:
+  model_data:
+  mnist_data:
+  grafana_data:

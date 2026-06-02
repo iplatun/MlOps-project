@@ -1,0 +1,26 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+scrape_configs:
+  - job_name: pytorch_training
+    static_configs:
+      - targets:
+          - trainer:8000      # your training container's metrics endpoint
+
+  - job_name: nvidia_dcgm
+    # NVIDIA DCGM Exporter runs as a DaemonSet on GPU nodes —
+    # it exports detailed per-GPU metrics at /metrics on port 9400.
+    # See: https://github.com/NVIDIA/dcgm-exporter
+    static_configs:
+      - targets:
+          - dcgm-exporter:9400
+
+  - job_name: kubernetes_nodes
+    kubernetes_sd_configs:
+      - role: node
+    relabel_configs:
+      - source_labels: [__address__]
+        regex: (.+):(.+)
+        target_label: __address__
+        replacement: ${1}:9100   # node-exporter port

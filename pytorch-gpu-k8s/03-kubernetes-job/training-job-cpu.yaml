@@ -1,0 +1,40 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pytorch-mnist-cpu
+  labels:
+    app: pytorch-training
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: trainer
+          image: your-registry/pytorch-mnist:latest   # replace with your image
+          env:
+            - name: EPOCHS
+              value: "5"
+            - name: BATCH_SIZE
+              value: "128"
+            - name: LR
+              value: "0.001"
+            - name: MODEL_DIR
+              value: /model
+          volumeMounts:
+            - name: model-storage
+              mountPath: /model
+            - name: data-storage
+              mountPath: /data
+          resources:
+            requests:
+              memory: "2Gi"
+              cpu: "2"
+            limits:
+              memory: "4Gi"
+              cpu: "4"
+      volumes:
+        - name: model-storage
+          emptyDir: {}
+        - name: data-storage
+          emptyDir: {}
